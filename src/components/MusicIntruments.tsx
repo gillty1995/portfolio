@@ -1,5 +1,7 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -85,6 +87,7 @@ const instruments: Instrument[] = [
 ];
 
 export default function MusicInstruments() {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const [selectedInstrument, setSelectedInstrument] =
     useState<Instrument | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -92,10 +95,14 @@ export default function MusicInstruments() {
   const selectInstrument = (instrument: Instrument) => {
     setSelectedInstrument(instrument);
 
-    if (window.matchMedia("(max-width: 1023px)").matches) {
+    const isMobile = typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 1023px)").matches
+      : window.innerWidth <= 1023;
+
+    if (isMobile) {
       window.setTimeout(() => {
         document.getElementById("music-skill-details")?.scrollIntoView({
-          behavior: "smooth",
+          behavior: shouldReduceMotion ? "instant" : "smooth",
           block: "center",
         });
       }, 70);
@@ -109,10 +116,12 @@ export default function MusicInstruments() {
     >
       <div className="container mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-start lg:gap-16">
         <motion.div
+          data-motion-reveal
           className="mx-auto max-w-xl text-center lg:mx-0 lg:pt-4 lg:text-left"
-          initial={{ opacity: 0, y: -12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
+          animate={shouldReduceMotion ? { opacity: 1, y: 0 } : undefined}
+          whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.7 }}
           viewport={{ once: false }}
         >
           <h2 className="text-3xl font-light tracking-[-0.05em] text-slate-900 sm:text-4xl md:text-5xl">
@@ -127,10 +136,10 @@ export default function MusicInstruments() {
                 <motion.p
                   key={selectedInstrument.name}
                   className="absolute inset-x-0 top-5 text-sm font-light leading-relaxed tracking-[-0.015em] text-slate-600 sm:text-[0.95rem]"
-                  initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 10, filter: "blur(4px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {selectedInstrument.details}
                 </motion.p>
@@ -151,19 +160,19 @@ export default function MusicInstruments() {
                   type="button"
                   onClick={() => selectInstrument(instrument)}
                   aria-pressed={selectedInstrument?.name === instrument.name}
-                  className={`group flex cursor-pointer items-center gap-4 rounded-2xl border px-4 py-4 text-left shadow-[0_10px_28px_rgba(71,85,105,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(71,85,105,0.09)] sm:px-5 ${selectedInstrument?.name === instrument.name ? "translate-y-px border-slate-800 bg-slate-800 text-white shadow-[inset_0_2px_8px_rgba(0,0,0,0.24),0_5px_14px_rgba(15,23,42,0.12)]" : "border-white/90 bg-white/65 hover:bg-white"}`}
-                  initial={index < 5 ? false : { opacity: 0, y: 14 }}
+                  className={`group flex cursor-pointer items-center gap-4 rounded-2xl border px-4 py-4 text-left shadow-[0_10px_28px_rgba(71,85,105,0.05)] transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(71,85,105,0.09)] sm:px-5 ${selectedInstrument?.name === instrument.name ? "translate-y-px border-slate-800 bg-slate-800 text-white shadow-[inset_0_2px_8px_rgba(0,0,0,0.24),0_5px_14px_rgba(15,23,42,0.12)]" : "border-white/90 bg-white/65 hover:bg-white"}`}
+                  initial={shouldReduceMotion || index < 5 ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10, transition: { duration: 0.25 } }}
-                  transition={{ duration: 0.42, delay: Math.max(0, index - 5) * 0.045, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.98 }}
+                  exit={{ opacity: 0, y: 10, transition: { duration: shouldReduceMotion ? 0 : 0.25 } }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : Math.max(0, index - 5) * 0.045, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                 >
                   <motion.img
                     src={`/images/${instrument.icon}`}
                     alt={`${instrument.name} icon`}
                     className={`h-11 w-11 object-contain sm:h-12 sm:w-12 ${selectedInstrument?.name === instrument.name ? "brightness-0 invert" : ""}`}
-                    whileHover={{
+                    whileHover={shouldReduceMotion ? undefined : {
                       scale: 1.12,
                       y: -3,
                       transition: { type: "spring", stiffness: 220, damping: 14 },
@@ -181,10 +190,10 @@ export default function MusicInstruments() {
               onClick={() => setShowAll(true)}
               className="group flex min-h-[76px] cursor-pointer items-center justify-center rounded-2xl border border-slate-300/70 bg-transparent px-4 py-4 text-sm font-light tracking-[-0.02em] text-slate-700 transition-colors hover:bg-white/70"
               initial={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8, transition: { duration: 0.2 } }}
-              whileTap={{ scale: 0.98 }}
+              exit={{ opacity: 0, y: 8, transition: { duration: shouldReduceMotion ? 0 : 0.2 } }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
             >
-              Show more skills <span className="ml-2 text-lg transition-transform group-hover:translate-y-0.5">↓</span>
+              Show more skills <span className="ml-2 text-lg transition-transform motion-safe:group-hover:translate-y-0.5">↓</span>
             </motion.button>
           )}
           </AnimatePresence>

@@ -1,4 +1,6 @@
 "use client";
+
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AlbumCard, { Album } from "./AlbumCard";
@@ -66,6 +68,7 @@ const albumsData: Album[] = [
 ];
 
 export default function Music() {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const [showAll, setShowAll] = useState(false);
   const [mobileIndex, setMobileIndex] = useState(0);
 
@@ -85,10 +88,11 @@ export default function Music() {
 
   // Animation config for desktop album cards.
   const getCardAnimation = (index: number) => ({
-    initial: { opacity: 0, y: index % 2 === 0 ? -50 : 50 },
-    whileInView: { opacity: 1, y: 0 },
+    initial: shouldReduceMotion ? false as const : { opacity: 0, y: index % 2 === 0 ? -50 : 50 },
+    animate: shouldReduceMotion ? { opacity: 1, y: 0 } : undefined,
+    whileInView: shouldReduceMotion ? undefined : { opacity: 1, y: 0 },
     viewport: { once: false, amount: 0.5 },
-    transition: { duration: 1, delay: index * 0.3 },
+    transition: { duration: shouldReduceMotion ? 0 : 1, delay: shouldReduceMotion ? 0 : index * 0.3 },
   });
 
   return (
@@ -98,11 +102,13 @@ export default function Music() {
     >
       <div className="container mx-auto max-w-7xl px-5 sm:px-8">
         <motion.h2
+          data-motion-reveal
           className="mb-10 text-center text-3xl font-light tracking-[-0.05em] text-slate-900 sm:text-4xl xl:text-left"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : undefined}
+          whileInView={shouldReduceMotion ? undefined : { opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.7 }}
         >
           Albums
         </motion.h2>
@@ -111,7 +117,7 @@ export default function Music() {
         <div className="hidden xl:block">
           <div className="grid grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {firstAlbums.map((album, index) => (
-              <motion.div key={album.id} {...getCardAnimation(index)}>
+              <motion.div key={album.id} data-motion-reveal {...getCardAnimation(index)}>
                 <AlbumCard album={album} />
               </motion.div>
             ))}
@@ -122,19 +128,19 @@ export default function Music() {
             {showAll && extraAlbums.length > 0 && (
               <motion.div
                 key="extra-albums"
-                initial={{ opacity: 0, height: 0 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-5 grid grid-cols-1 justify-items-center gap-5 overflow-hidden sm:grid-cols-2 lg:grid-cols-4"
               >
                 {extraAlbums.map((album, index) => (
                   <motion.div
                     key={album.id}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 12 }}
-                    transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: shouldReduceMotion ? 0 : index * 0.08, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <AlbumCard album={album} />
                   </motion.div>
@@ -147,8 +153,8 @@ export default function Music() {
           {extraAlbums.length > 0 && (
             <div className="mt-8 flex justify-center">
               <motion.button
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.1 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
                 onClick={() => setShowAll((prev) => !prev)}
                 className="w-full max-w-xs cursor-pointer rounded-full border border-slate-300/80 bg-white/70 px-6 py-3 text-sm font-light tracking-[-0.02em] text-slate-700 shadow-sm transition-colors duration-300 hover:bg-white"
               >
@@ -162,11 +168,12 @@ export default function Music() {
         <div className="flex xl:hidden flex-col items-center">
           <motion.div
             key={albumsData[mobileIndex].id}
+            data-motion-reveal
             className="mb-4 w-full flex justify-center"
-            initial={{ opacity: 0, x: 100 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, x: 100 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            whileHover={{ scale: 1.05 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: "easeOut" }}
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
           >
             <AlbumCard album={albumsData[mobileIndex]} />
           </motion.div>

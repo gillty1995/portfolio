@@ -500,6 +500,17 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Only entrance-animation wrappers opt in. Never reset carousel or image placement. */
+  [data-motion-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .highlight-socials a {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
