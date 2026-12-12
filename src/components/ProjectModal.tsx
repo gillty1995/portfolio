@@ -326,7 +326,13 @@ export default function ProjectModal({
           <div className="min-w-0 overflow-x-hidden pr-0 [overflow-wrap:anywhere] lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-color:rgba(100,116,139,0.35)_transparent] lg:[scrollbar-width:thin]">
             <h2
               id={titleId}
-              className="text-4xl font-light tracking-[-0.055em] text-slate-800 sm:text-5xl xl:text-6xl"
+              className={`font-light tracking-[-0.055em] text-slate-800 ${
+                project.id === 6
+                  ? "text-3xl sm:text-4xl xl:text-5xl"
+                  : project.id === 7 || project.id === 10
+                    ? "text-2xl sm:text-3xl xl:text-4xl"
+                    : "text-4xl sm:text-5xl xl:text-6xl"
+              }`}
             >
               {project.title}
             </h2>
