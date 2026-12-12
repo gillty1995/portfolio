@@ -1,5 +1,7 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+
 import {
   memo,
   useCallback,
@@ -8,7 +10,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import {
   featuredProjectIds,
@@ -44,7 +46,7 @@ function wrapIndex(value: number, length: number) {
 }
 
 function FeaturedProjects() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = usePrefersReducedMotion();
   const wheelLockRef = useRef(false);
   const wheelTimerRef = useRef<number | undefined>(undefined);
   const pointerStartRef = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -309,6 +311,7 @@ function FeaturedProjects() {
             <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={activeProject.id}
+                data-motion-reveal
                 onUpdate={keepMotionOnRenderLoop}
                 initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}

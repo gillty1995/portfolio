@@ -1,10 +1,11 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+
 import {
   AnimatePresence,
   motion,
   useInView,
-  useReducedMotion,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
@@ -96,7 +97,7 @@ function scrambleText(text: string, progress: number, seed: number) {
 export default function Skills() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const hasEntered = useRef(false);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = usePrefersReducedMotion();
   const isSectionVisible = useInView(sectionRef, { amount: 0.2 });
   const [phase, setPhase] = useState<"waiting" | "scrambling" | "ready">(
     "waiting"
@@ -105,6 +106,8 @@ export default function Skills() {
   const [headlineIndex, setHeadlineIndex] = useState(0);
 
   useEffect(() => {
+    if (shouldReduceMotion) return;
+
     const section = sectionRef.current;
     if (!section) return;
 
@@ -120,16 +123,10 @@ export default function Skills() {
 
     observer.observe(section);
     return () => observer.disconnect();
-  }, []);
+  }, [shouldReduceMotion]);
 
   useEffect(() => {
-    if (phase !== "scrambling") return;
-
-    if (shouldReduceMotion) {
-      setScrambleProgress(1);
-      setPhase("ready");
-      return;
-    }
+    if (shouldReduceMotion || phase !== "scrambling") return;
 
     let frame = 0;
     const interval = window.setInterval(() => {
@@ -181,7 +178,9 @@ export default function Skills() {
           aria-hidden="true"
           className="word-scroll-orbit word-scroll-orbit-one"
           animate={
-            shouldReduceMotion || !isSectionVisible
+            shouldReduceMotion
+              ? { rotate: 0, x: 0 }
+              : !isSectionVisible
               ? undefined
               : {
                   rotate: [0, 7, -5, 0],
@@ -198,13 +197,15 @@ export default function Skills() {
                   ],
                 }
           }
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 10, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
           aria-hidden="true"
           className="word-scroll-orbit word-scroll-orbit-two"
           animate={
-            shouldReduceMotion || !isSectionVisible
+            shouldReduceMotion
+              ? { rotate: 0, y: 0 }
+              : !isSectionVisible
               ? undefined
               : {
                   rotate: [0, -8, 6, 0],
@@ -221,17 +222,19 @@ export default function Skills() {
                   ],
                 }
           }
-          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 13, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
           aria-hidden="true"
           className="word-scroll-glow"
           animate={
-            shouldReduceMotion || !isSectionVisible
+            shouldReduceMotion
+              ? { x: "0%", scale: 1 }
+              : !isSectionVisible
               ? undefined
               : { x: ["-7%", "8%", "-7%"], scale: [1, 1.08, 1] }
           }
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 11, repeat: Infinity, ease: "easeInOut" }}
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-14 sm:gap-16">
@@ -240,10 +243,16 @@ export default function Skills() {
               className="lexend-extralight max-w-full px-3 text-center text-[clamp(0.64rem,2.55vw,1.45rem)] leading-[1.3] tracking-[-0.055em] text-slate-800 sm:px-0 sm:text-[clamp(0.64rem,1.55vw,1.45rem)] sm:leading-[1.2]"
               aria-label={`${PREFIX_TEXT} ${activeHeadline}`}
             >
-              <span aria-hidden="true">{displayedPrefix} </span>
               <span
                 aria-hidden="true"
-                className="relative inline max-w-full whitespace-normal text-center sm:whitespace-nowrap"
+                className={shouldReduceMotion ? "inline" : "hidden motion-reduce:inline"}
+              >
+                {PREFIX_TEXT} {activeHeadline}
+              </span>
+              <span aria-hidden="true" className={shouldReduceMotion ? "hidden" : "motion-reduce:hidden"}>{displayedPrefix} </span>
+              <span
+                aria-hidden="true"
+                className={`relative ${shouldReduceMotion ? "hidden" : "inline motion-reduce:hidden"} max-w-full whitespace-normal text-center sm:whitespace-nowrap`}
               >
                 {phase === "ready" ? (
                   <AnimatePresence mode="wait" initial={false}>
@@ -269,9 +278,11 @@ export default function Skills() {
             {skillGroups.map((group, groupIndex) => (
               <motion.div
                 key={group.label}
+                data-motion-reveal
                 className="border-t border-slate-400/55 pt-4"
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                animate={shouldReduceMotion ? { opacity: 1, y: 0 } : undefined}
+                whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.35 }}
                 transition={{
                   duration: shouldReduceMotion ? 0 : 0.5,

@@ -1,7 +1,9 @@
 "use client";
+
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useNav } from "./NavContext";
 import { usePathname, useRouter } from "next/navigation";
 import { keepMotionOnRenderLoop } from "@/utils/keepMotionOnRenderLoop";
@@ -28,7 +30,7 @@ export default function Navbar() {
 
   const isMusicPage = pathname.startsWith("/musicskills");
   const [isDark, setIsDark] = useState(true);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   const navLinks = isMusicPage
     ? [
@@ -149,6 +151,7 @@ export default function Navbar() {
   }, [isOpen, toggleMenu]);
 
   const highlightSocialsOnArrival = () => {
+    if (shouldReduceMotion) return;
     const socialsEl = document.getElementById("social-icons");
     if (!socialsEl) return;
 
@@ -190,7 +193,7 @@ export default function Navbar() {
       const targetId = href.replace("#", "");
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: "smooth" });
+        targetEl.scrollIntoView({ behavior: shouldReduceMotion ? "instant" : "smooth" });
       } else if (pathname !== "/") {
         // If not found and not on the homepage, navigate there.
         router.push(`/${href}`);
@@ -257,7 +260,7 @@ export default function Navbar() {
         <div className="flex flex-col items-center space-y-6">
           {navLinks.map((link) =>
             link.href.startsWith("#") ? (
-              <motion.div key={link.name} whileHover={{ scale: 1.1 }}>
+              <motion.div key={link.name} whileHover={shouldReduceMotion ? undefined : { scale: 1.1 }}>
                 <a
                   href={link.href}
                   tabIndex={isOpen ? 0 : -1}
@@ -269,7 +272,7 @@ export default function Navbar() {
                 </a>
               </motion.div>
             ) : (
-              <motion.div key={link.name} whileHover={{ scale: 1.1 }}>
+              <motion.div key={link.name} whileHover={shouldReduceMotion ? undefined : { scale: 1.1 }}>
                 <Link
                   href={link.href}
                   tabIndex={isOpen ? 0 : -1}
@@ -289,7 +292,7 @@ export default function Navbar() {
             )
           )}
           {/* Close Button */}
-          <motion.div whileHover={{ scale: 1.1 }}>
+          <motion.div whileHover={shouldReduceMotion ? undefined : { scale: 1.1 }}>
             <button
               type="button"
               onClick={toggleMenu}

@@ -174,10 +174,10 @@ export default function LiquidHeroBackground() {
     gl.enableVertexAttribArray(positionLocation);
     gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
-    const reducedMotionQuery = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    );
-    let prefersReducedMotion = reducedMotionQuery.matches;
+    const reducedMotionQuery = typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+    let prefersReducedMotion = reducedMotionQuery?.matches ?? true;
     let isVisible = true;
     let animationFrame = 0;
     let elapsed = 0;
@@ -255,7 +255,7 @@ export default function LiquidHeroBackground() {
 
     visibilityObserver.observe(background);
     resizeObserver.observe(background);
-    reducedMotionQuery.addEventListener("change", handleReducedMotionChange);
+    reducedMotionQuery?.addEventListener("change", handleReducedMotionChange);
     paint();
     startAnimation();
 
@@ -263,7 +263,7 @@ export default function LiquidHeroBackground() {
       stopAnimation();
       visibilityObserver.disconnect();
       resizeObserver.disconnect();
-      reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
+      reducedMotionQuery?.removeEventListener("change", handleReducedMotionChange);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertexShader);

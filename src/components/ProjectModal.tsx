@@ -1,6 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -62,7 +64,7 @@ export default function ProjectModal({
 }: ProjectModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = usePrefersReducedMotion();
   const [showDemo, setShowDemo] = useState(false);
   const [demoReady, setDemoReady] = useState(false);
   const [mockupFadeComplete, setMockupFadeComplete] = useState(false);
@@ -207,7 +209,7 @@ export default function ProjectModal({
         >
           <FiX
             aria-hidden="true"
-            className="text-lg transition-transform duration-300 group-hover:rotate-90"
+            className="text-lg transition-transform duration-300 motion-safe:group-hover:rotate-90"
           />
         </button>
       </header>

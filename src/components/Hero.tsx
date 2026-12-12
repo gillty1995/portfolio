@@ -1,5 +1,7 @@
 "use client";
 
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
+
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -35,11 +37,12 @@ const selectedProjects = [
 ] as const;
 
 export default function Hero() {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const router = useRouter();
 
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({ behavior: shouldReduceMotion ? "instant" : "smooth" });
   };
 
   const featuredProjects = [11, ...selectedProjects.map((project) => project.projectId)]
@@ -87,14 +90,14 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={() => router.push("/projects")}
-                className="inline-flex min-h-[52px] w-full max-w-[24rem] cursor-pointer items-center justify-center rounded-full bg-[#20272d] px-8 text-[0.84rem] font-normal tracking-[0.01em] text-white shadow-[0_12px_24px_rgba(15,23,42,0.15)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20272d] focus-visible:ring-offset-4 sm:w-auto"
+                className="inline-flex min-h-[52px] w-full max-w-[24rem] cursor-pointer items-center justify-center rounded-full bg-[#20272d] px-8 text-[0.84rem] font-normal tracking-[0.01em] text-white shadow-[0_12px_24px_rgba(15,23,42,0.15)] transition-transform duration-200 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20272d] focus-visible:ring-offset-4 sm:w-auto"
               >
                 All projects
               </button>
               <button
                 type="button"
                 onClick={() => scrollTo("contact")}
-                className="inline-flex min-h-[52px] w-full max-w-[24rem] cursor-pointer items-center justify-center rounded-full border border-slate-300/80 bg-white/50 px-8 text-[0.84rem] font-normal tracking-[0.01em] text-[#20272d] shadow-[0_10px_22px_rgba(15,23,42,0.045)] backdrop-blur-[3px] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20272d] focus-visible:ring-offset-4 sm:w-auto"
+                className="inline-flex min-h-[52px] w-full max-w-[24rem] cursor-pointer items-center justify-center rounded-full border border-slate-300/80 bg-white/50 px-8 text-[0.84rem] font-normal tracking-[0.01em] text-[#20272d] shadow-[0_10px_22px_rgba(15,23,42,0.045)] backdrop-blur-[3px] transition-transform duration-200 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20272d] focus-visible:ring-offset-4 sm:w-auto"
               >
                 Let&apos;s talk
               </button>
@@ -109,7 +112,7 @@ export default function Hero() {
               type="button"
               key={project.name}
               onClick={() => setSelectedProjectId(project.projectId)}
-              className="group flex min-h-[104px] cursor-pointer items-center gap-4 overflow-hidden rounded-[28px] border border-white/90 bg-white/58 px-4 py-3 text-left shadow-[0_12px_35px_rgba(71,85,105,0.045)] backdrop-blur-[3px] transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20272d] focus-visible:ring-offset-4 sm:min-h-[128px] sm:px-5"
+              className="group flex min-h-[104px] cursor-pointer items-center gap-4 overflow-hidden rounded-[28px] border border-white/90 bg-white/58 px-4 py-3 text-left shadow-[0_12px_35px_rgba(71,85,105,0.045)] backdrop-blur-[3px] transition-transform duration-200 motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20272d] focus-visible:ring-offset-4 sm:min-h-[128px] sm:px-5"
             >
               <span className="relative h-[78px] w-[106px] shrink-0 overflow-hidden rounded-[16px] border border-white/80 bg-[#f4f6f7] shadow-[0_5px_12px_rgba(71,85,105,0.05)] sm:h-[98px] sm:w-[132px]">
                 <span className="absolute inset-[6px] overflow-hidden rounded-[11px] bg-white">

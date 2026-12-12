@@ -1,4 +1,6 @@
 "use client";
+
+import { usePrefersReducedMotion } from "@/app/hooks/usePrefersReducedMotion";
 import { motion } from "framer-motion";
 import { FaApple, FaSpotify, FaYoutube } from "react-icons/fa";
 /* eslint-disable @next/next/no-img-element */
@@ -21,17 +23,18 @@ interface AlbumCardProps {
 }
 
 export default function AlbumCard({ album, onClick }: AlbumCardProps) {
+  const shouldReduceMotion = usePrefersReducedMotion();
   return (
     <motion.div
       onClick={onClick}
       className="group w-full max-w-[280px] cursor-pointer overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-3 shadow-[0_12px_32px_rgba(71,85,105,0.07)] backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_18px_40px_rgba(71,85,105,0.12)]"
-      whileHover={{ y: -4 }}
+      whileHover={shouldReduceMotion ? undefined : { y: -4 }}
       transition={{ duration: 0.25 }}
     >
       <img
         src={album.coverImage}
         alt={album.title}
-        className="aspect-square w-full rounded-xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+        className="aspect-square w-full rounded-xl object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
       />
       <div className="px-1 pb-1 pt-4">
         <h3 className="text-base font-medium tracking-[-0.035em] text-slate-900">{album.title}</h3>
