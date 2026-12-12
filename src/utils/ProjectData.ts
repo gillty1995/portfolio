@@ -1,3 +1,19 @@
+export type ProjectDeploymentStatus = "active" | "inactive";
+
+interface ProjectLinkSource {
+  deploymentStatus: ProjectDeploymentStatus;
+  links: Record<string, string | undefined>;
+}
+
+// Keep all URLs in project data so reactivation only requires changing the status.
+export function getVisibleProjectLinks({ deploymentStatus, links }: ProjectLinkSource) {
+  return Object.entries(links).filter(
+    (entry): entry is [string, string] =>
+      Boolean(entry[1]) &&
+      !(deploymentStatus === "inactive" && entry[0] === "Live Site")
+  );
+}
+
 export const featuredProjectIds = [11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 export const featuredProjectImages: Record<number, string> = {
@@ -165,6 +181,7 @@ export const projectsData = [
   {
     id: 11,
     title: "Outgrown",
+    deploymentStatus: "active" as const,
     demoDevice: "iphone" as const,
     description:
       "Outgrown is an iOS music player for reshaping a personal listening rotation over time. While listening, keep a song and move on, remove it from Outgrown’s future rotation, or favorite it for another time. Removed songs stay in the listener’s source library. I designed and built the app’s sorting and player experience, combining React Native with a native iOS MusicKit bridge.",
@@ -221,6 +238,7 @@ export const projectsData = [
   {
     id: 0,
     title: "Picio",
+    deploymentStatus: "active" as const,
     demoDevice: "iphone" as const,
     description:
       "Picio is an iOS meal and activity tracker I designed and built to make nutrition logging faster, clearer, and easier to repeat. Users can photograph a meal, review and correct an AI-generated nutrition estimate, save it to their daily log, track workouts, receive customizable meal reminders, review historical entries, and see weekly progress. I also implemented Apple’s Liquid Glass UI for the app’s navigation bar, giving the primary navigation a native, modern iOS feel while preserving accessible fallbacks. A differentiating workflow suggests encouraging cardio options when a user goes over their maintenance calories, helping them understand practical ways to balance the day without guilt-driven messaging.",
@@ -292,6 +310,7 @@ export const projectsData = [
   {
     id: 1,
     title: "LeapLogger",
+    deploymentStatus: "active" as const,
     demoDevice: "laptop" as const,
     description:
       "LeapLogger is a full-stack SaaS writing and note-taking platform I designed, built, and soft-launched independently. It combines a focused writing experience with rich-text editing, grammar assistance, organization tools, account management, and subscription-based access. I owned the product end-to-end, from architecture and UI/UX through authentication, billing, third-party integrations, deployment, and production polish.",
@@ -357,6 +376,7 @@ export const projectsData = [
   {
     id: 2,
     title: "Clickk",
+    deploymentStatus: "active" as const,
     demoDevice: "laptop" as const,
     description:
       "Clickk is a lead generation system that uses interactive offers, AI-powered insights, and optimized user flows to capture and qualify leads through content-driven engagement. I handle a broad mix of product work including features, bug fixes, chores, maintenance, and larger end-to-end flows across the frontend and backend. The examples below highlight some of the work I’ve owned, such as AI-driven lead insights, offer suggestions, lead pages, metrics auditing, quiz offers, mobile UX, and architectural refactors that improved consistency and reduced technical debt.",
@@ -420,6 +440,7 @@ export const projectsData = [
   {
       id: 3,
       title: "Freekik",
+      deploymentStatus: "active" as const,
       demoDevice: "iphone" as const,
       description: "Freekik is a modern football match info app built to practice a modernized full-stack workflow — focused on fast, accessible live match data, search with recent history, and PWA support so you can follow games on the go.",
       backgroundImage: "/images/freekik-image.png",
@@ -473,6 +494,7 @@ export const projectsData = [
   {
     id: 4,
     title: "Textile Poms",
+    deploymentStatus: "active" as const,
     demoDevice: "laptop" as const,
     description: 
       "Textile Poms is a responsive Pomeranian adoption website showcasing healthy, AKC-registered puppies born and raised in St. Louis. Visitors can view detailed puppy profiles, read the blog, and get in touch via a contact form, while admins manage content through a custom CMS with secure tools behind the scenes.",
@@ -535,6 +557,7 @@ export const projectsData = [
     {
     id: 5,
       title: "RSVPMe",
+      deploymentStatus: "inactive" as const,
       demoDevice: "laptop" as const,
       description:
         "Ever struggled to keep track of who’s coming to your events? RSVPMe makes event planning effortless by allowing users to create, manage, and track RSVPs — all in one place. Whether it’s a small gathering or a large party, RSVPMe ensures smooth coordination with built-in location services and real-time updates.",
@@ -593,6 +616,7 @@ export const projectsData = [
     {
     id: 6,
       title: "FutbolScores",
+      deploymentStatus: "inactive" as const,
       demoDevice: "laptop" as const,
       description: "A football-themed web application that allows users to search for teams, view live games, and save their favorite matches. It integrates RapidAPI’s Football API to display real-time data. Users can create accounts, log in, and manage saved games.",
       backgroundImage: "/images/futbolscores-image.png", 
@@ -640,6 +664,7 @@ export const projectsData = [
     {
     id: 7,
       title: "St. Louis Men's Soccer",
+      deploymentStatus: "inactive" as const,
     demoDevice: "laptop" as const,
       description: "I joined a local soccer club and noticed that their website was super outdated, so I decided to throw together a modernized website for them. The aim was to provide a cleaner, more pleasant layout along with an intuitive admin interface for easy schedule updates and content management. It was a fun experience incorporating all their data and meeting their requirements for a dynamic, user-friendly online presence.",
       backgroundImage: "/images/stlsoccer-image.png", 
@@ -683,6 +708,7 @@ export const projectsData = [
     {      
     id: 8,
     title: "Practibot",
+    deploymentStatus: "inactive" as const,
     demoDevice: "laptop" as const,
     description: "Ever wanted a music tutor at your fingertips? 🎶 Practibot is here to help you learn and improve your music skills with the power of AI! Designed for musicians and aspiring learners alike, Practibot offers detailed guidance on music theory, composition, and practice techniques through a conversational, user-friendly chatbot.",
     backgroundImage: "/images/practibot-image.png", 
@@ -731,6 +757,7 @@ export const projectsData = [
     {
     id: 9,
     title: "FutbolRules",
+    deploymentStatus: "inactive" as const,
     demoDevice: "laptop" as const,
     description: "What the heck is an offside rule? What makes a foul a foul? 🤷‍♂️ FutbolRules will help you get accurate, real-time answers to any question about soccer rules using Generative AI. It’s a user-friendly platform where users can input their queries, and the AI-powered backend responds with detailed answers, helping users better understand the intricacies of the game.",
     backgroundImage: "/images/futbolrules-image.png", 
@@ -784,6 +811,7 @@ export const projectsData = [
     {
       id: 10,
       title: "Around the U.S.",
+      deploymentStatus: "active" as const,
       demoDevice: "laptop" as const,
       description: "Around the U.S. is a responsive web project that adapts seamlessly to different screen sizes and devices. It includes JavaScript-powered interactivity for uploading and saving data to a server. This project was developed using modular components and follows best practices such as the BEM methodology and OOP principles to ensure clean, reusable code.",
       backgroundImage: "/images/aroundtheus-image.png",

@@ -12,15 +12,19 @@ import {
 } from "react-icons/fi";
 import {
   featuredProjectImages,
+  getVisibleProjectLinks,
   projectCaseStudySummaries,
+  type ProjectDeploymentStatus as DeploymentStatus,
 } from "@/utils/ProjectData";
 import { keepMotionOnRenderLoop } from "@/utils/keepMotionOnRenderLoop";
 import ProjectDemoFrame from "@/components/ProjectDemoFrame";
+import ProjectDeploymentStatus from "@/components/ProjectDeploymentStatus";
 
 interface ProjectModalProps {
   project: {
     id: number;
     title: string;
+    deploymentStatus: DeploymentStatus;
     description: string;
     backgroundImage: string;
     frontendFramework: string;
@@ -330,8 +334,16 @@ export default function ProjectModal({
             >
               {summary.tagline}
             </p>
+            <ProjectDeploymentStatus
+              status={project.deploymentStatus}
+              className="mt-4 max-w-lg text-slate-600"
+            />
 
-            <div className="mt-8 grid gap-6 border-y border-slate-400/35 py-6 sm:grid-cols-2">
+            <div
+              className={`grid gap-6 border-y border-slate-400/35 py-6 sm:grid-cols-2 ${
+                project.deploymentStatus === "inactive" ? "mt-4" : "mt-8"
+              }`}
+            >
             <div>
               <h3 className="text-[0.58rem] font-light uppercase tracking-[0.2em] text-slate-500">
                 Role
@@ -370,8 +382,7 @@ export default function ProjectModal({
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2.5">
-            {Object.entries(project.links)
-              .filter((entry): entry is [string, string] => Boolean(entry[1]))
+            {getVisibleProjectLinks(project)
               .map(([label, url]) => {
                 const compactLabel = label
                   .replace("Frontend Repository", "Frontend Repo")
